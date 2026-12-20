@@ -40,6 +40,26 @@ func build_zip(mod_tool_store: ModToolStore) -> void:
 		writer.write_file(path_mod_file_buffer)
 		writer.close_file()
 
+	# Create the global class list for the mod directory
+	var cfg := ConfigFile.new()
+	var list := []
+	# Iterate over list of found global classes
+	for entry in ProjectSettings.get_global_class_list():
+		# Add only if it is in the list of mod files
+		for filename: String in mod_tool_store.path_mod_files:
+			if entry["path"] == filename:
+				list.append(entry)
+				break
+	cfg.set_value("", "list", list)
+
+	# Write to the global script class cache config file
+	writer.start_file(
+		(".godot" if ProjectSettings.get("application/config/use_hidden_project_data_directory") else "godot")
+		+ "/global_script_class_cache.cfg"
+	)
+	writer.write_file(cfg.encode_to_text().to_multibyte_char_buffer('utf-8'))
+	writer.close_file()
+
 	writer.close()
 
 	# Open the export dir
